@@ -70,11 +70,12 @@ function count(n, one, other, tr) {
     return s.replace(/\{count\}/g, String(n));
 }
 const { setImage } = require('./kit/record');
-const { HMI } = require('./kit/display');
+const { HMI, ID8 } = require('./kit/display');
 const Parked = require('./kit/parked');
 const { Touchpad, TouchMode, MODE: PAD_MODE } = require('./kit/touchpad');
 const { Ctl, Model, clock, SOCKET, FEEDS, SHELF_MAX, followStoreProxy, driveLock } = require('./yt');
 const { spell } = require('./speller');
+const { decoderRect } = require('./video_rect');
 
 const W = 1600, H = 520;
 const BOX = { x: 12, y: 38, w: 1576, h: 432 };          // the video, in the page's visible part (y 38..520)
@@ -304,10 +305,7 @@ mgu.run({
         // smaller (op 19 fits it into vbox, below). The daemon has no rect change, so the size is the full view's
         // from the start. Else the box in screen pixels.
         function rect() {
-            const pl = ctx.display && ctx.display.place, s = (pl && pl.scale) || 1;
-            const even = (v, max) => Math.min(max, Math.max(16, Math.round(v / 2) * 2));
-            if (pl && pl.full) return even(pl.w, 2048) + 'x' + even(pl.h, 2048);
-            return even(BOX.w * s, 1920) + 'x' + even(BOX.h * s, 720);
+            return decoderRect(ctx.display && ctx.display.place, BOX, ID8);
         }
         // where op 19 draws: x, y, w, h fitted to the aspect of the rect the video was played with (ytdec keeps it for the
         // whole play, a layout change too). The service (0.5.6, noUpscale) sends the picture alone at the video's size, no

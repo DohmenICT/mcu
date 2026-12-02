@@ -5,6 +5,7 @@
 - Added BMW iDrive 8 (`ID8`) support. The app package now carries separate ID7 and ID8 RHMI descriptions,
   maps ID7 text cells and settings controls to Hmi8's supported media-entry rows at runtime, and is offered
   by the MGU Store on both HMI generations.
+- Keep ID8 video at 16:9 inside the wider display surface instead of decoding it at the surface's aspect ratio.
 - The controller gate requirement is now 1.1.0, the first release used by dual-ID7/ID8 apps.
 
 ## Next release (app)
