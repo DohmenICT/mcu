@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Offline tests for the dual-ID7/ID8 RHMI generator."""
 import importlib.util
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +58,37 @@ class DualHmiBuildTest(unittest.TestCase):
         quality = next(c for state in ui['containers'].values() for c in state['components'].values()
                        if c['name'] == 'SET_QUALITY')
         self.assertEqual(quality['type'], 'dropDownMenu')
+
+    def test_sdk_dependency_is_declared_for_post_release_reconstruction(self):
+        with tempfile.TemporaryDirectory() as sdk:
+            with open(os.path.join(sdk, 'package.json'), 'w', encoding='utf-8') as package:
+                json.dump({'name': 'oap-sdk', 'version': '50.23.1'}, package)
+
+            self.assertEqual(build.sdk_dependency(sdk), {'oap-sdk': '50.23.1'})
+
+    def test_sdk_dependency_rejects_invalid_metadata(self):
+        with tempfile.TemporaryDirectory() as sdk:
+            with open(os.path.join(sdk, 'package.json'), 'w', encoding='utf-8') as package:
+                json.dump({'name': 'not-the-sdk', 'version': '50.23.1'}, package)
+
+            with self.assertRaisesRegex(ValueError, 'must name oap-sdk'):
+                build.sdk_dependency(sdk)
+
+    def test_manifest_includes_id8_sdk_interfaces(self):
+        proxies = build.manifest_for(self.app)['proxies']
+
+        for interface in (
+            'de.bmw.infotainment.hmi.entrypoint2.EntryPoint2',
+            'de.bmw.infotainment.hmi.entrypoint2.EntryPointManager2',
+            'de.bmw.infotainment.hmi.remote2.RemoteHmi2',
+            'de.bmw.infotainment.hmi.remote2.RemoteHmiApplication2',
+            'de.bmw.infotainment.hmi.resourcemanagement2.ResourceManager2',
+            'de.bmw.infotainment.hmi.resourcemanagement2.ResourceBundle2',
+            'de.bmw.infotainment.hmi.resourcemanagement2.StringBundle2',
+            'de.bmw.infotainment.hmi.usecasemanagement.UseCaseContext',
+            'de.bmw.infotainment.telematic.oap.PrivateEntryPoint2',
+        ):
+            self.assertIn(interface, proxies)
 
 
 if __name__ == '__main__':

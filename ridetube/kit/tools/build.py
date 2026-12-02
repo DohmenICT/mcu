@@ -47,6 +47,18 @@ PLATFORM_PROXIES = {
     "de.bmw.infotainment.hmi.usecasemanagement.UseCaseProvider": "*",
     "de.bmw.infotainment.hmi.usecasemanagement.UseCaseRegistry": {
         "attributes": {"useCaseIds": "r"}, "broadcasts": ["registryUpdate"], "instances": "*", "methods": ["getProvider"]},
+    "de.bmw.infotainment.hmi.hmicontext2.HMIContext2": {
+        "attributes": {"currentDisplayLanguage": "rs"}, "instances": ["1"]},
+    "de.bmw.infotainment.hmi.entrypoint2.EntryPoint2": "*",
+    "de.bmw.infotainment.hmi.entrypoint2.EntryPointManager2": "*",
+    "de.bmw.infotainment.hmi.remote2.RemoteHmi2": "*",
+    "de.bmw.infotainment.hmi.remote2.RemoteHmiApplication2": "*",
+    "de.bmw.infotainment.hmi.resourcemanagement2.ResourceManager2": "*",
+    "de.bmw.infotainment.hmi.resourcemanagement2.ResourceBundle2": "*",
+    "de.bmw.infotainment.hmi.resourcemanagement2.StringBundle2": "*",
+    "de.bmw.infotainment.hmi.usecasemanagement.UseCaseContext": "*",
+    "de.bmw.infotainment.telematic.oap.PrivateEntryPoint2": {
+        "instances": ["${userId}"], "methods": ["genericMethod"]},
     "de.bmw.infotainment.lifecycle.lifecycle.Lifecycle": {"attributes": {"powerStateDetailed": "rs"}, "instances": "Front"},
     "de.bmw.infotainment.personalization.SessionManager": "*",
     "de.bmw.infotainment.personalization.UserAccount": {
@@ -136,6 +148,15 @@ class Ids:
 
 def sid(app, key):
     return 'SID_' + re.sub(r'[^A-Z0-9]+', '_', (app + '_' + key).upper()).strip('_')
+
+
+def sdk_dependency(sdk=SDK):
+    """Declare the donor SDK so mgu-deploy can reconstruct it after release.py strips its files."""
+    with open(os.path.join(sdk, 'package.json'), encoding='utf-8') as source:
+        package = json.load(source)
+    if package.get('name') != 'oap-sdk' or not package.get('version'):
+        raise ValueError('oap-sdk/package.json must name oap-sdk and declare its version')
+    return {'oap-sdk': str(package['version'])}
 
 
 def hmi_text(s):
@@ -470,6 +491,7 @@ def build(app_id, language='en'):
         'name': app_id, 'version': ver, 'description': spec.get('description', spec['title']),
         'main': 'javascript/app.js', 'private': False, 'author': spec.get('vendor', 'custom'), 'license': spec.get('license', 'UNLICENSED'),
         'engines': {'node': '>=8.7.0'},
+        'dependencies': sdk_dependency(),
         'oapAppSettings': {
             'maxDiskUsage': spec.get('maxDiskUsage', 20971520), 'cpuLimit': spec.get('cpuLimit', 60),
             'memoryThresholdKB': spec.get('memoryKB', 196608), 'priority': 'PRIO_LOW',
