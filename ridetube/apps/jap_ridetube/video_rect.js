@@ -13,4 +13,11 @@ function decoderRect(place, box, id8) {
     return even(box.w * s, 1920) + 'x' + even(box.h * s, 720);
 }
 
-module.exports = { decoderRect };
+function videoAspect(rect, place, id8) {
+    const size = String(rect).split('x').map(Number);
+    const aspect = size[0] / size[1];
+    if (id8 && place && place.full && place.w === 1920 && place.h === 720) return aspect * 4 / 3;
+    return aspect;
+}
+
+module.exports = { decoderRect, videoAspect };

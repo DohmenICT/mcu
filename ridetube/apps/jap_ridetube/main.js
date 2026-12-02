@@ -70,12 +70,12 @@ function count(n, one, other, tr) {
     return s.replace(/\{count\}/g, String(n));
 }
 const { setImage } = require('./kit/record');
-const { HMI, ID8 } = require('./kit/display');
+const { HMI } = require('./kit/display');
 const Parked = require('./kit/parked');
 const { Touchpad, TouchMode, MODE: PAD_MODE } = require('./kit/touchpad');
 const { Ctl, Model, clock, SOCKET, FEEDS, SHELF_MAX, followStoreProxy, driveLock } = require('./yt');
 const { spell } = require('./speller');
-const { decoderRect } = require('./video_rect');
+const { decoderRect, videoAspect } = require('./video_rect');
 
 const W = 1600, H = 520;
 const BOX = { x: 12, y: 38, w: 1576, h: 432 };          // the video, in the page's visible part (y 38..520)
@@ -305,14 +305,14 @@ mgu.run({
         // smaller (op 19 fits it into vbox, below). The daemon has no rect change, so the size is the full view's
         // from the start. Else the box in screen pixels.
         function rect() {
-            return decoderRect(ctx.display && ctx.display.place, BOX, ID8);
+            return decoderRect(ctx.display && ctx.display.place, BOX, ui.id8);
         }
         // where op 19 draws: x, y, w, h fitted to the aspect of the rect the video was played with (ytdec keeps it for the
         // whole play, a layout change too). The service (0.5.6, noUpscale) sends the picture alone at the video's size, no
         // bars, which the renderer fits in here: the place the bars put it (an older service's frame fills this exactly)
         let playRect = null;
         function vbox(x, y, w, h) {
-            const r = (playRect || rect()).split('x'), a = r[0] / r[1];
+            const a = videoAspect(playRect || rect(), ctx.display && ctx.display.place, ui.id8);
             return w / h > a ? [x + (w - h * a) / 2, y, h * a, h] : [x, y + (h - w / a) / 2, w, w / a];
         }
         // it: the tile tapped (its title and channel show while the video is prepared)
